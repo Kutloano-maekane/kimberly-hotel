@@ -1,0 +1,660 @@
+# Protea Hotel by Marriott Kimberley - Parametric Architectural Clone
+# Built with Forma (wrong-nebula/forma) - Z-up, units in meters
+
+# ============================================================================
+# 1. SITE TERRAIN, KIMBERLEY BIG HOLE CRATER & ROADWAY
+# ============================================================================
+
+# Main hotel plateau terrain (west & central grounds, notched along east rim)
+_plateau = extrude2d([
+  (-68, -62), (46, -62), (52, -40), (48, -12),
+  (44, 15), (50, 42), (44, 60), (-68, 60)
+], -4.0, 0.0)
+
+# Big Hole stepped kimberlite rock rim with open terraced crater cutout
+_pit_hole_upper = [
+  (56, -26), (78, -32), (92, -22), (93, 18),
+  (80, 30), (58, 22), (53, 0)
+]
+
+_pit_hole_mid = [
+  (61, -20), (78, -25), (89, -16), (90, 14),
+  (79, 25), (62, 16), (59, 0)
+]
+
+_rim_upper = extrude2d([
+  (40, -62), (98, -62), (98, 60), (40, 60),
+  (44, 42), (40, 15), (44, -12), (46, -40)
+], -6.6, -0.4, holes=[_pit_hole_upper])
+
+_rim_lower = extrude2d([
+  (44, -62), (98, -62), (98, 60), (44, 60)
+], -13.6, -6.3, holes=[_pit_hole_mid])
+
+_pit_floor = extrude2d([
+  (44, -62), (98, -62), (98, 60), (44, 60)
+], -17.5, -13.3)
+
+site_terrain = _plateau
+  | mat("karoo_earth", color=(0.47, 0.41, 0.30), roughness=0.92)
+  | group("site")
+
+big_hole_cliffs = _rim_upper
+  | add(_rim_lower)
+  | add(_pit_floor)
+  | mat("kimberlite_rock", color=(0.33, 0.29, 0.24), roughness=0.95)
+  | group("site")
+
+# Deep emerald-teal flooded diamond mine lake at bottom of Big Hole
+big_hole_water = extrude2d([
+  (61, -20), (78, -25), (92, -16), (94, 14),
+  (79, 25), (62, 16), (59, 0)
+], -13.4, -11.4)
+  | mat("big_hole_water", color=(0.03, 0.35, 0.38), roughness=0.10, metallic=0.18)
+  | group("site")
+
+# W Circular Rd (asphalt avenue on west boundary)
+w_circular_road = box(9.5, 118.0, 0.14, at=(-54.5, -1.0, 0.0), z0=0.0)
+  | rot(0, 0, -2.5)
+  | mat("asphalt_road", color=(0.20, 0.21, 0.23), roughness=0.88)
+  | group("site")
+
+# Paved hotel parking apron & north entry driveway
+_parking_main = box(36.0, 84.0, 0.10, at=(-26.0, -5.0, 0.0), z0=0.0)
+  | rot(0, 0, 12.0)
+_entry_drive = box(24.0, 14.0, 0.10, at=(-38.0, 44.0, 0.0), z0=0.0)
+parking_apron = _parking_main
+  | add(_entry_drive)
+  | mat("paving_grey", color=(0.42, 0.41, 0.39), roughness=0.86)
+  | group("site")
+
+# Guardhouse at north entrance off W Circular Rd
+_gate_body = box(3.4, 3.6, 2.8, at=(-40.5, 45.0, 0.0), z0=0.08)
+_gate_roof = loft([
+  (2.85, [(-2.0, -2.1), (2.0, -2.1), (2.0, 2.1), (-2.0, 2.1)]),
+  (3.75, [(-0.08, -1.5), (0.08, -1.5), (0.08, 1.5), (-0.08, 1.5)])
+]) | move(-40.5, 45.0, 0.0)
+guardhouse = _gate_body
+  | mat("white_stucco", color=(0.93, 0.92, 0.89), roughness=0.72)
+  | group("site")
+guardhouse_roof = _gate_roof
+  | mat("galv_steel", color=(0.74, 0.78, 0.82), metallic=0.45, roughness=0.42)
+  | group("site")
+
+# 5 Covered Carport Bays along western edge of parking lot
+_carport_bay = box(5.4, 3.8, 0.14, z0=2.55)
+  | add(cyl(0.08, 2.6, segs=8, at=(-2.3, -1.7, 0.0), z0=0.0))
+  | add(cyl(0.08, 2.6, segs=8, at=(-2.3, 1.7, 0.0), z0=0.0))
+  | add(cyl(0.08, 2.6, segs=8, at=(2.3, -1.7, 0.0), z0=0.0))
+  | add(cyl(0.08, 2.6, segs=8, at=(2.3, 1.7, 0.0), z0=0.0))
+  | mat("shade_cloth", color=(0.44, 0.48, 0.54), roughness=0.78)
+carports = inst(
+  _carport_bay,
+  at=[(-42.5, 16.0 - i * 4.2, 0.0) for i in range(5)],
+  rot=[(0, 0, 10.0) for i in range(5)],
+  group="site",
+  name="carport"
+)
+
+# Parking bay white stripe markings (two center rows)
+_stripe_pair = box(4.2, 0.14, 0.04, at=(-2.6, 0.0, 0.0), z0=0.11)
+  | add(box(4.2, 0.14, 0.04, at=(2.6, 0.0, 0.0), z0=0.11))
+  | mat("stripe_white", color=(0.92, 0.92, 0.90), roughness=0.65)
+parking_stripes = inst(
+  _stripe_pair,
+  at=[(-27.0 + i * 0.58, 18.0 - i * 2.8, 0.0) for i in range(11)],
+  rot=[(0, 0, 12.0) for i in range(11)],
+  group="site",
+  name="parking_stripe"
+)
+
+# ============================================================================
+# 2. HOTEL MACRO HELPERS (Rotated 16 deg NNW-SSE to match real orientation)
+# ============================================================================
+
+ang = 16.0
+def to_world_x(lx, ly) = lx * cos(ang * pi / 180.0) - ly * sin(ang * pi / 180.0)
+def to_world_y(lx, ly) = lx * sin(ang * pi / 180.0) + ly * cos(ang * pi / 180.0)
+
+def gable_roof(w, l, z_base, h, ridge_inset=0.05) = loft([
+  (z_base, [(-w / 2.0, -l / 2.0), (w / 2.0, -l / 2.0), (w / 2.0, l / 2.0), (-w / 2.0, l / 2.0)]),
+  (z_base + h, [(-0.06, -l / 2.0 + ridge_inset), (0.06, -l / 2.0 + ridge_inset), (0.06, l / 2.0 - ridge_inset), (-0.06, l / 2.0 - ridge_inset)])
+])
+
+# ============================================================================
+# 3. MAIN HOTEL SPINE (WEST WING) + CENTRAL WHITE TOWER + PORTE-COCHERE
+# ============================================================================
+
+# Main Spine 2-story red-brick volume + west-facing brick gable pediments
+_spine_south = box(12.2, 34.0, 7.2, at=(0.0, -21.0, 0.0), z0=0.0)
+_spine_south_cross = box(16.0, 12.5, 7.2, at=(0.0, -34.0, 0.0), z0=0.0)
+_spine_north = box(12.2, 32.0, 7.2, at=(0.0, 23.0, 0.0), z0=0.0)
+
+# Brick triangular gable pediments on west facade (matching Porte-Cochere arrival photo)
+_gable_pediment = extrude2d([(-3.0, 7.1), (3.0, 7.1), (0.0, 9.6)], -0.4, 0.4)
+  | rot(90.0, 0.0, 90.0)
+_ped_w1 = _gable_pediment | move(-6.0, 19.0, 0.0)
+_ped_w2 = _gable_pediment | move(-6.0, 31.0, 0.0)
+_ped_w3 = _gable_pediment | move(-6.0, -14.0, 0.0)
+_ped_w4 = _gable_pediment | move(-6.0, -24.0, 0.0)
+
+main_wing_brick = _spine_south
+  | add(_spine_south_cross)
+  | add(_spine_north)
+  | add(_ped_w1)
+  | add(_ped_w2)
+  | add(_ped_w3)
+  | add(_ped_w4)
+  | rot(0, 0, ang)
+  | mat("kimberley_brick", color=(0.56, 0.23, 0.15), roughness=0.84)
+  | group("main_wing")
+
+# Main Spine corrugated steel gable roofs + transverse dormer gables
+_roof_s = gable_roof(13.2, 35.2, 7.15, 3.2, 0.2) | move(0.0, -21.0, 0.0)
+_roof_sx = gable_roof(13.4, 17.0, 7.15, 3.2, 0.2) | rot(0, 0, 90.0) | move(0.0, -34.0, 0.0)
+_roof_n = gable_roof(13.2, 33.2, 7.15, 3.2, 0.2) | move(0.0, 23.0, 0.0)
+_dormer_1 = gable_roof(6.0, 13.8, 7.15, 2.5, 0.2) | rot(0, 0, 90.0) | move(0.0, -14.0, 0.0)
+_dormer_2 = gable_roof(6.0, 13.8, 7.15, 2.5, 0.2) | rot(0, 0, 90.0) | move(0.0, -24.0, 0.0)
+_dormer_3 = gable_roof(6.0, 13.8, 7.15, 2.5, 0.2) | rot(0, 0, 90.0) | move(0.0, 19.0, 0.0)
+_dormer_4 = gable_roof(6.0, 13.8, 7.15, 2.5, 0.2) | rot(0, 0, 90.0) | move(0.0, 31.0, 0.0)
+
+main_wing_roof = _roof_s
+  | add(_roof_sx)
+  | add(_roof_n)
+  | add(_dormer_1)
+  | add(_dormer_2)
+  | add(_dormer_3)
+  | add(_dormer_4)
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("main_wing")
+
+# Rooftop photovoltaic solar arrays on Main Spine (seen in aerial views)
+_solar_strip = box(3.0, 22.0, 0.14)
+  | rot(0, 24.0, 0.0)
+  | move(3.0, -19.0, 8.95)
+_solar_strip_n = box(3.0, 20.0, 0.14)
+  | rot(0, 24.0, 0.0)
+  | move(3.0, 22.0, 8.95)
+main_wing_solar = _solar_strip
+  | add(_solar_strip_n)
+  | rot(0, 0, ang)
+  | mat("solar_pv", color=(0.09, 0.13, 0.21), metallic=0.72, roughness=0.20)
+  | group("main_wing")
+
+# Upper veranda walkway & white spindle railings along west facade
+_veranda_deck = box(1.8, 28.0, 0.22, at=(-6.9, -18.0, 0.0), z0=3.45)
+  | add(box(1.8, 26.0, 0.22, at=(-6.9, 22.0, 0.0), z0=3.45))
+_rail_s = box(0.14, 28.0, 0.95, at=(-7.7, -18.0, 0.0), z0=3.67)
+_rail_n = box(0.14, 26.0, 0.95, at=(-7.7, 22.0, 0.0), z0=3.67)
+_veranda_eave_s = box(2.1, 28.0, 0.14, at=(-7.0, -18.0, 0.0), z0=6.95)
+_veranda_eave_n = box(2.1, 26.0, 0.14, at=(-7.0, 22.0, 0.0), z0=6.95)
+
+main_wing_trim = _veranda_deck
+  | add(_rail_s)
+  | add(_rail_n)
+  | add(_veranda_eave_s)
+  | add(_veranda_eave_n)
+  | rot(0, 0, ang)
+  | mat("crisp_white", color=(0.94, 0.94, 0.92), roughness=0.58)
+  | group("main_wing")
+
+# Windows along Main Wing (west & east facades, 2 levels)
+_win_unit = box(0.24, 1.35, 1.75)
+_win_col = _win_unit | move(-6.15, 0.0, 1.7)
+  | add(_win_unit | move(-6.15, 0.0, 5.1))
+  | add(_win_unit | move(6.15, 0.0, 1.7))
+  | add(_win_unit | move(6.15, 0.0, 5.1))
+  | mat("window_glass", color=(0.16, 0.22, 0.28), metallic=0.65, roughness=0.14)
+main_wing_windows_south = inst(
+  _win_col,
+  at=[(to_world_x(0.0, -32.0 + i * 5.0), to_world_y(0.0, -32.0 + i * 5.0), 0.0) for i in range(5)],
+  rot=[(0, 0, ang) for i in range(5)],
+  group="main_wing",
+  name="win_s"
+)
+main_wing_windows_north = inst(
+  _win_col,
+  at=[(to_world_x(0.0, 12.0 + i * 5.0), to_world_y(0.0, 12.0 + i * 5.0), 0.0) for i in range(5)],
+  rot=[(0, 0, ang) for i in range(5)],
+  group="main_wing",
+  name="win_n"
+)
+
+# Central White Stucco Lobby Tower (landmark cube between wings)
+_tower_body = box(13.6, 12.0, 11.4, at=(-0.6, 1.0, 0.0), z0=0.0)
+_tower_parapet = box(14.0, 12.4, 0.45, at=(-0.6, 1.0, 0.0), z0=11.35)
+_arch_cut = box(6.4, 5.2, 3.0, at=(-7.0, 1.0, 0.0), z0=0.0)
+  | add(cyl(2.6, 6.4, segs=24, axis=x, at=(-7.0, 1.0, 3.0)))
+
+lobby_tower = _tower_body
+  | add(_tower_parapet)
+  | cut(_arch_cut)
+  | rot(0, 0, ang)
+  | mat("white_stucco", color=(0.94, 0.93, 0.90), roughness=0.70)
+  | group("lobby_tower")
+
+# Recessed warm-lit lobby foyer wall, ceiling glow & flanking exterior lanterns
+_sconce = box(0.22, 0.24, 0.42, z0=2.2)
+lobby_warm_glass = box(0.6, 5.0, 3.0, at=(-4.25, 1.0, 0.0), z0=0.0)
+  | add(cyl(2.5, 0.6, segs=24, axis=x, at=(-4.25, 1.0, 3.0)))
+  | add(_sconce | move(-7.45, -2.5, 0.0))
+  | add(_sconce | move(-7.45, -3.7, 0.0))
+  | add(_sconce | move(-7.45, 4.5, 0.0))
+  | add(_sconce | move(-7.45, 5.7, 0.0))
+  | rot(0, 0, ang)
+  | mat("warm_lobby_glass", color=(0.98, 0.80, 0.48), emissive=(1.0, 0.72, 0.34), emissive_strength=1.45, roughness=0.22)
+  | group("lobby_tower")
+
+# Dark-bronze arched entrance transom frame & open double front doors
+_door_jamb = box(0.22, 0.16, 3.05, z0=0.0)
+_door_transom = box(0.22, 5.1, 0.16, at=(-7.25, 1.0, 2.95))
+_door_leaf_frame = box(0.08, 1.25, 2.85, at=(0.0, 0.625, 0.0), z0=0.04)
+_door_leaf_r = box(0.08, 1.25, 2.85, at=(0.0, -0.625, 0.0), z0=0.04)
+lobby_front_doors = _door_jamb | move(-7.25, -1.52, 0.0)
+  | add(_door_jamb | move(-7.25, 3.52, 0.0))
+  | add(_door_jamb | move(-7.25, -0.28, 0.0))
+  | add(_door_jamb | move(-7.25, 2.28, 0.0))
+  | add(_door_transom)
+  | add(box(0.22, 0.14, 2.55, at=(-7.25, 1.0, 3.0)))
+  | add(_door_leaf_frame | rot(0, 0, -58) | move(-7.22, -0.26, 0.0))
+  | add(_door_leaf_r | rot(0, 0, 58) | move(-7.22, 2.26, 0.0))
+  | rot(0, 0, ang)
+  | mat("dark_slate", color=(0.18, 0.19, 0.21), metallic=0.35, roughness=0.42)
+  | group("lobby_tower")
+
+# Lobby reception counter & warm timber backdrop inside open front doors
+lobby_reception_desk = box(0.95, 2.9, 1.08, at=(-5.15, 1.0, 0.0), z0=0.0)
+  | rot(0, 0, ang)
+  | mat("karoo_earth", color=(0.55, 0.35, 0.20), roughness=0.65)
+  | group("lobby_tower")
+
+# Tall vertical lobby slot windows on East courtyard face
+lobby_east_windows = box(0.28, 1.1, 6.2, at=(6.2, -2.5, 0.0), z0=2.2)
+  | add(box(0.28, 1.1, 6.2, at=(6.2, 4.5, 0.0), z0=2.2))
+  | rot(0, 0, ang)
+  | mat("window_glass", color=(0.18, 0.24, 0.30), metallic=0.65, roughness=0.14)
+  | group("lobby_tower")
+
+# Porte-Cochere (4 brick piers + open-lattice white truss columns + fascia + hipped metal roof)
+_pier = box(1.15, 1.15, 1.05, z0=0.0)
+_pc_piers = _pier | move(-18.5, -4.4, 0.0)
+  | add(_pier | move(-18.5, 6.4, 0.0))
+  | add(_pier | move(-9.2, -4.4, 0.0))
+  | add(_pier | move(-9.2, 6.4, 0.0))
+porte_cochere_piers = _pc_piers
+  | rot(0, 0, ang)
+  | mat("kimberley_brick", color=(0.56, 0.23, 0.15), roughness=0.84)
+  | group("lobby_tower")
+
+# Open-frame 4-post lattice steel column (authentic hollow truss silhouette)
+_post_corner = box(0.11, 0.11, 3.85, z0=1.02)
+_col_lattice = _post_corner | move(-0.22, -0.22, 0.0)
+  | add(_post_corner | move(0.22, -0.22, 0.0))
+  | add(_post_corner | move(-0.22, 0.22, 0.0))
+  | add(_post_corner | move(0.22, 0.22, 0.0))
+  | add(box(0.54, 0.54, 0.09, z0=1.95))
+  | add(box(0.54, 0.54, 0.09, z0=2.95))
+  | add(box(0.54, 0.54, 0.09, z0=3.95))
+
+_pc_cols = _col_lattice | move(-18.5, -4.4, 0.0)
+  | add(_col_lattice | move(-18.5, 6.4, 0.0))
+  | add(_col_lattice | move(-9.2, -4.4, 0.0))
+  | add(_col_lattice | move(-9.2, 6.4, 0.0))
+
+# Open truss fascia chord beams around Porte-Cochere roof rim
+_fascia_front = box(0.24, 11.4, 0.16, at=(-18.5, 1.0, 0.0), z0=4.85)
+  | add(box(0.24, 11.4, 0.16, at=(-18.5, 1.0, 0.0), z0=5.55))
+_fascia_left = box(9.8, 0.24, 0.16, at=(-13.8, -4.4, 0.0), z0=4.85)
+  | add(box(9.8, 0.24, 0.16, at=(-13.8, -4.4, 0.0), z0=5.55))
+_fascia_right = box(9.8, 0.24, 0.16, at=(-13.8, 6.4, 0.0), z0=4.85)
+  | add(box(9.8, 0.24, 0.16, at=(-13.8, 6.4, 0.0), z0=5.55))
+_truss_stud = box(0.14, 0.14, 0.72, z0=4.92)
+_fascia_studs = _truss_stud | move(-18.5, -2.6, 0.0)
+  | add(_truss_stud | move(-18.5, -0.8, 0.0))
+  | add(_truss_stud | move(-18.5, 1.0, 0.0))
+  | add(_truss_stud | move(-18.5, 2.8, 0.0))
+  | add(_truss_stud | move(-18.5, 4.6, 0.0))
+
+porte_cochere_truss = _pc_cols
+  | add(_fascia_front)
+  | add(_fascia_left)
+  | add(_fascia_right)
+  | add(_fascia_studs)
+  | rot(0, 0, ang)
+  | mat("crisp_white", color=(0.95, 0.95, 0.93), roughness=0.52)
+  | group("lobby_tower")
+
+# Hipped pyramidal corrugated metal Porte-Cochere roof
+porte_cochere_roof = loft([
+  (5.68, [(-19.5, -5.4), (-8.0, -5.4), (-8.0, 7.4), (-19.5, 7.4)]),
+  (8.35, [(-13.9, 0.8), (-13.6, 0.8), (-13.6, 1.2), (-13.9, 1.2)])
+])
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.75, 0.79, 0.83), metallic=0.45, roughness=0.40)
+  | group("lobby_tower")
+
+# ============================================================================
+# 4. EAST WING (BIG HOLE RIM) & ELEVATED SKYBRIDGE
+# ============================================================================
+
+_ew_body = box(11.8, 52.0, 7.0, at=(25.5, -14.0, 0.0), z0=0.0)
+_ew_wing_bay = box(14.0, 10.0, 7.0, at=(25.5, -2.0, 0.0), z0=0.0)
+  | add(box(14.0, 10.0, 7.0, at=(25.5, -28.0, 0.0), z0=0.0))
+
+east_wing_brick = _ew_body
+  | add(_ew_wing_bay)
+  | rot(0, 0, ang)
+  | mat("kimberley_brick", color=(0.56, 0.23, 0.15), roughness=0.84)
+  | group("east_wing")
+
+_ew_roof_main = gable_roof(12.8, 53.2, 6.95, 3.0, 0.3) | move(25.5, -14.0, 0.0)
+_ew_roof_b1 = gable_roof(10.6, 15.0, 6.95, 2.7, 0.2) | rot(0, 0, 90.0) | move(25.5, -2.0, 0.0)
+_ew_roof_b2 = gable_roof(10.6, 15.0, 6.95, 2.7, 0.2) | rot(0, 0, 90.0) | move(25.5, -28.0, 0.0)
+
+east_wing_roof = _ew_roof_main
+  | add(_ew_roof_b1)
+  | add(_ew_roof_b2)
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("east_wing")
+
+east_wing_solar = box(2.8, 36.0, 0.14)
+  | rot(0, 23.0, 0.0)
+  | move(28.4, -14.0, 8.75)
+  | rot(0, 0, ang)
+  | mat("solar_pv", color=(0.09, 0.13, 0.21), metallic=0.72, roughness=0.20)
+  | group("east_wing")
+
+_ew_win_col = _win_unit | move(19.55, 0.0, 1.7)
+  | add(_win_unit | move(19.55, 0.0, 5.0))
+  | add(_win_unit | move(31.45, 0.0, 1.7))
+  | add(_win_unit | move(31.45, 0.0, 5.0))
+  | mat("window_glass", color=(0.16, 0.22, 0.28), metallic=0.65, roughness=0.14)
+east_wing_windows = inst(
+  _ew_win_col,
+  at=[(to_world_x(0.0, -35.0 + i * 7.0), to_world_y(0.0, -35.0 + i * 7.0), 0.0) for i in range(7)],
+  rot=[(0, 0, ang) for i in range(7)],
+  group="east_wing",
+  name="ew_win"
+)
+
+# Ground-level Shaded Walkway linking Main Spine / Lobby to East Wing
+# Follows real satellite path: East from Lobby (ly=1.0), SSE parallel between wings (lx=12.2), East into East Wing (ly=-16.5)
+_sw_path_n = box(6.6, 2.4, 0.14, at=(9.2, 1.0, 0.0), z0=0.04)
+_sw_path_mid = box(2.4, 19.8, 0.14, at=(12.2, -7.75, 0.0), z0=0.04)
+_sw_path_s = box(8.2, 2.4, 0.14, at=(15.6, -16.5, 0.0), z0=0.04)
+
+shaded_walkway_path = _sw_path_n
+  | add(_sw_path_mid)
+  | add(_sw_path_s)
+  | rot(0, 0, ang)
+  | mat("brick_paver", color=(0.58, 0.37, 0.29), roughness=0.86)
+  | group("shaded_walkway")
+
+_sw_post = box(0.20, 0.20, 2.88, z0=0.04)
+_sw_posts_pair = _sw_post | move(-1.15, 0.0, 0.0)
+  | add(_sw_post | move(1.15, 0.0, 0.0))
+
+_sw_posts_mid = _sw_posts_pair | move(12.2, -1.0, 0.0)
+  | add(_sw_posts_pair | move(12.2, -5.0, 0.0))
+  | add(_sw_posts_pair | move(12.2, -9.0, 0.0))
+  | add(_sw_posts_pair | move(12.2, -13.0, 0.0))
+  | add(_sw_posts_pair | move(12.2, -16.5, 0.0))
+  | add(_sw_post | move(7.5, -0.15, 0.0))
+  | add(_sw_post | move(7.5, 2.15, 0.0))
+  | add(_sw_post | move(15.8, -17.65, 0.0))
+  | add(_sw_post | move(15.8, -15.35, 0.0))
+  | add(_sw_post | move(18.6, -17.65, 0.0))
+  | add(_sw_post | move(18.6, -15.35, 0.0))
+
+shaded_walkway_posts = _sw_posts_mid
+  | rot(0, 0, ang)
+  | mat("crisp_white", color=(0.94, 0.94, 0.92), roughness=0.55)
+  | group("shaded_walkway")
+
+_sw_roof_n = gable_roof(2.9, 7.6, 2.86, 0.78, 0.1) | rot(0, 0, 90.0) | move(9.4, 1.0, 0.0)
+_sw_roof_mid = gable_roof(2.9, 20.4, 2.86, 0.78, 0.1) | move(12.2, -7.75, 0.0)
+_sw_roof_s = gable_roof(2.9, 9.0, 2.86, 0.78, 0.1) | rot(0, 0, 90.0) | move(15.5, -16.5, 0.0)
+
+shaded_walkway_roof = _sw_roof_n
+  | add(_sw_roof_mid)
+  | add(_sw_roof_s)
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("shaded_walkway")
+
+# ============================================================================
+# 5. NORTH CONFERENCE / DINING WING & GLASS CONSERVATORY
+# ============================================================================
+
+_nw_main = box(36.0, 12.5, 7.0, at=(22.0, 41.0, 0.0), z0=0.0)
+_nw_annex_base = box(14.0, 15.0, 2.2, at=(36.0, 32.0, 0.0), z0=0.0)
+# Brick central vertical core strip on the south gable of the corrugated annex (image_f83806c3.png)
+_nw_annex_strip = box(3.2, 15.3, 7.6, at=(36.0, 32.0, 0.0), z0=0.0)
+_nw_chimney = box(1.2, 1.2, 3.2, at=(15.0, 41.0, 0.0), z0=9.5)
+
+north_wing_brick = _nw_main
+  | add(_nw_annex_base)
+  | add(_nw_annex_strip)
+  | add(_nw_chimney)
+  | rot(0, 0, ang)
+  | mat("kimberley_brick", color=(0.56, 0.23, 0.15), roughness=0.84)
+  | group("north_wing")
+
+north_wing_annex_cladding = box(13.8, 14.8, 4.6, at=(36.0, 32.0, 0.0), z0=2.2)
+  | rot(0, 0, ang)
+  | mat("cladding_grey", color=(0.76, 0.78, 0.79), metallic=0.25, roughness=0.55)
+  | group("north_wing")
+
+_nw_roof1 = gable_roof(13.4, 37.5, 6.95, 3.0, 0.2) | rot(0, 0, 90.0) | move(22.0, 41.0, 0.0)
+_nw_roof2 = gable_roof(14.8, 16.0, 6.75, 2.6, 0.2) | move(36.0, 32.0, 0.0)
+north_wing_roof = _nw_roof1
+  | add(_nw_roof2)
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("north_wing")
+
+north_wing_conservatory = box(24.0, 4.5, 3.1, at=(19.0, 33.0, 0.0), z0=0.0)
+  | rot(0, 0, ang)
+  | mat("conservatory_glass", color=(0.78, 0.86, 0.90), alpha=0.55, metallic=0.2, roughness=0.12)
+  | group("north_wing")
+
+north_wing_veranda_roof = box(25.0, 5.2, 0.22, at=(19.0, 33.0, 0.0), z0=3.1)
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("north_wing")
+
+# ============================================================================
+# 6. COURTYARD LAWN, COVERED WALKWAY, PLUNGE POOL & HISTORIC WINDMILL
+# ============================================================================
+
+courtyard_lawn = box(33.0, 26.0, 0.16, at=(22.0, 17.5, 0.0), z0=0.02)
+  | rot(0, 0, ang)
+  | mat("courtyard_lawn", color=(0.28, 0.49, 0.19), roughness=0.90)
+  | group("courtyard")
+
+courtyard_paths = box(2.2, 16.0, 0.12, at=(14.0, 10.0, 0.0), z0=0.12)
+  | add(box(12.0, 2.2, 0.12, at=(19.0, 17.0, 0.0), z0=0.12))
+  | rot(0, 0, ang)
+  | mat("brick_paver", color=(0.58, 0.37, 0.29), roughness=0.86)
+  | group("courtyard")
+
+_walk_roof = gable_roof(3.4, 28.0, 2.85, 0.85, 0.08) | move(8.2, 18.0, 0.0)
+_walk_posts = box(0.22, 0.22, 2.85, z0=0.05)
+_walk_col_group = _walk_posts | move(9.6, 5.0, 0.0)
+  | add(_walk_posts | move(9.6, 11.0, 0.0))
+  | add(_walk_posts | move(9.6, 17.0, 0.0))
+  | add(_walk_posts | move(9.6, 23.0, 0.0))
+  | add(_walk_posts | move(9.6, 29.0, 0.0))
+
+covered_walkway_roof = _walk_roof
+  | rot(0, 0, ang)
+  | mat("galv_steel", color=(0.73, 0.77, 0.81), metallic=0.45, roughness=0.42)
+  | group("courtyard")
+
+covered_walkway_posts = _walk_col_group
+  | rot(0, 0, ang)
+  | mat("crisp_white", color=(0.94, 0.94, 0.92), roughness=0.55)
+  | group("courtyard")
+
+# Circular Raised Concrete Plunge Pool
+pool_px = to_world_x(13.5, 22.0)
+pool_py = to_world_y(13.5, 22.0)
+
+pool_apron = cyl(4.5, 0.22, segs=40, z0=0.14)
+  | move(pool_px, pool_py, 0.0)
+  | mat("pool_apron", color=(0.86, 0.84, 0.78), roughness=0.80)
+  | group("courtyard")
+
+pool_structure = pipe(3.5, 3.05, 1.42, z0=0.22)
+  | add(pipe(3.62, 3.0, 0.14, z0=1.54))
+  | move(pool_px, pool_py, 0.0)
+  | mat("cream_plaster", color=(0.91, 0.88, 0.80), roughness=0.72)
+  | group("courtyard")
+
+pool_water = cyl(3.04, 1.22, segs=40, z0=0.28)
+  | move(pool_px, pool_py, 0.0)
+  | mat("pool_water", color=(0.14, 0.62, 0.74), roughness=0.08, metallic=0.1)
+  | group("courtyard")
+
+_rail_l = tube([(3.05, -0.35, 0.2), (3.7, -0.35, 0.2), (3.7, -0.35, 2.0), (3.05, -0.35, 2.0), (2.85, -0.35, 1.55)], r=0.045)
+_rail_r = tube([(3.05, 0.35, 0.2), (3.7, 0.35, 0.2), (3.7, 0.35, 2.0), (3.05, 0.35, 2.0), (2.85, 0.35, 1.55)], r=0.045)
+pool_ladder = _rail_l
+  | add(_rail_r)
+  | rot(0, 0, -35.0)
+  | move(pool_px, pool_py, 0.0)
+  | mat("stainless_steel", color=(0.82, 0.84, 0.86), metallic=0.90, roughness=0.20)
+  | group("courtyard")
+
+# White Courtyard Patio Umbrellas
+_umb_pole = cyl(0.05, 2.4, segs=10, z0=0.15)
+_umb_canopy = cone(1.65, 0.08, 0.65, segs=8, z0=2.25)
+_umbrella = _umb_pole | add(_umb_canopy)
+  | mat("patio_umbrella", color=(0.95, 0.94, 0.91), roughness=0.68)
+
+courtyard_umbrellas = inst(
+  _umbrella,
+  at=[
+    (to_world_x(13.0, 29.5), to_world_y(13.0, 29.5), 0.0),
+    (to_world_x(18.0, 29.5), to_world_y(18.0, 29.5), 0.0),
+    (to_world_x(24.0, 29.5), to_world_y(24.0, 29.5), 0.0)
+  ],
+  group="courtyard",
+  name="umbrella"
+)
+
+# ============================================================================
+# 7. HISTORIC KAROO WINDMILL (WINDPOMP)
+# ============================================================================
+
+wm_x = to_world_x(21.5, 17.5)
+wm_y = to_world_y(21.5, 17.5)
+
+windmill_base = cyl(1.30, 1.20, segs=8, z0=0.10)
+  | move(wm_x, wm_y, 0.0)
+  | mat("dark_steel", color=(0.18, 0.19, 0.21), metallic=0.65, roughness=0.45)
+  | group("windmill")
+
+_leg = box(0.11, 0.11, 9.6, z0=0.0)
+_wm_leg1 = _leg | rot(6.0, -6.0, 0.0) | move(-1.05, -1.05, 0.2)
+_wm_leg2 = _leg | rot(6.0, 6.0, 0.0) | move(1.05, -1.05, 0.2)
+_wm_leg3 = _leg | rot(-6.0, -6.0, 0.0) | move(-1.05, 1.05, 0.2)
+_wm_leg4 = _leg | rot(-6.0, 6.0, 0.0) | move(1.05, 1.05, 0.2)
+_wm_brace1 = box(1.80, 0.08, 0.08, at=(0.0, 0.0, 3.0)) | add(box(0.08, 1.80, 0.08, at=(0.0, 0.0, 3.0)))
+_wm_brace2 = box(1.25, 0.08, 0.08, at=(0.0, 0.0, 5.6)) | add(box(0.08, 1.25, 0.08, at=(0.0, 0.0, 5.6)))
+_wm_brace3 = box(0.75, 0.08, 0.08, at=(0.0, 0.0, 8.0)) | add(box(0.08, 0.75, 0.08, at=(0.0, 0.0, 8.0)))
+_wm_gearbox = box(0.48, 0.70, 0.48, at=(0.0, 0.0, 9.8))
+_wm_tail = box(0.06, 2.3, 1.15, at=(0.0, 1.65, 9.95))
+
+windmill_tower = _wm_leg1
+  | add(_wm_leg2)
+  | add(_wm_leg3)
+  | add(_wm_leg4)
+  | add(_wm_brace1)
+  | add(_wm_brace2)
+  | add(_wm_brace3)
+  | add(_wm_gearbox)
+  | add(_wm_tail)
+  | rot(0, 0, -25.0)
+  | move(wm_x, wm_y, 0.0)
+  | mat("weathered_galv", color=(0.56, 0.58, 0.60), metallic=0.72, roughness=0.42)
+  | group("windmill")
+
+windmill_lifebuoy = torus(0.36, 0.10)
+  | rot(90.0, 0.0, 25.0)
+  | move(wm_x - 0.58, wm_y - 0.88, 0.74)
+  | mat("safety_orange", color=(0.90, 0.24, 0.12), roughness=0.48)
+  | group("windmill")
+
+# Windmill 18-blade rotor wheel (pivot centered at hub origin before move)
+_hub = cyl(0.24, 0.30, segs=16, axis=y)
+_outer_ring = torus(2.05, 0.05) | rot(90.0, 0.0, 0.0)
+_inner_ring = torus(1.05, 0.038) | rot(90.0, 0.0, 0.0)
+_blade = box(0.25, 0.04, 1.15, at=(0.0, 0.0, 1.52)) | rot(0.0, 22.0, 0.0)
+_wheel = _hub
+  | add(_outer_ring)
+  | add(_inner_ring)
+  | add(_blade | radial(18, r=0.0, axis=y))
+
+windmill_rotor = _wheel
+  | rot(0.0, 0.0, -25.0)
+  | move(wm_x - 0.34, wm_y - 0.72, 9.88)
+  | mat("galv_wheel", color=(0.74, 0.77, 0.80), metallic=0.80, roughness=0.32)
+  | group("windmill")
+
+# ============================================================================
+# 8. LANDSCAPING: COURTYARD TREES, MANICURED SHRUBS & WHITE PICKET FENCE
+# ============================================================================
+
+_tree_trunk = cyl(0.28, 3.6, segs=10, z0=0.0)
+  | mat("bark_brown", color=(0.34, 0.26, 0.20), roughness=0.92)
+_tree_crown = sphere(2.8, at=(0.0, 0.0, 5.2))
+  | add(sphere(2.2, at=(1.8, 1.1, 4.6)))
+  | add(sphere(2.1, at=(-1.6, -0.9, 4.8)))
+  | mat("acacia_foliage", color=(0.24, 0.44, 0.16), roughness=0.88)
+
+_full_tree = _tree_trunk | add(_tree_crown)
+courtyard_trees = inst(
+  _full_tree,
+  at=[
+    (to_world_x(-12.0, 14.0), to_world_y(-12.0, 14.0), 0.0),
+    (to_world_x(-16.0, 19.0), to_world_y(-16.0, 19.0), 0.0),
+    (to_world_x(-20.0, 14.0), to_world_y(-20.0, 14.0), 0.0),
+    (to_world_x(36.0, 16.0), to_world_y(36.0, 16.0), 0.0),
+    (to_world_x(38.0, -10.0), to_world_y(38.0, -10.0), 0.0),
+    (to_world_x(38.0, -26.0), to_world_y(38.0, -26.0), 0.0),
+    (to_world_x(-46.5, 28.0), to_world_y(-46.5, 28.0), 0.0),
+    (to_world_x(-46.5, -18.0), to_world_y(-46.5, -18.0), 0.0)
+  ],
+  group="landscaping",
+  name="tree"
+)
+
+_shrub = box(1.3, 1.1, 0.9, z0=0.0)
+  | bevel(top_rim, 0.2, segs=1)
+_shrub_row = _shrub | move(0.0, 0.0, 0.0)
+  | add(_shrub | move(3.0, 0.0, 0.0))
+  | add(_shrub | move(6.0, 0.0, 0.0))
+  | add(_shrub | move(9.0, 0.0, 0.0))
+  | mat("boxwood_green", color=(0.31, 0.45, 0.21), roughness=0.88)
+courtyard_shrubs = inst(
+  _shrub_row,
+  at=[(to_world_x(27.0, 21.0 + i * 3.2), to_world_y(27.0, 21.0 + i * 3.2), 0.0) for i in range(3)],
+  rot=[(0, 0, ang) for i in range(3)],
+  group="landscaping",
+  name="shrub"
+)
+
+_fence_panel = box(0.14, 3.8, 1.05, z0=0.0)
+  | mat("crisp_white", color=(0.94, 0.94, 0.92), roughness=0.60)
+east_picket_fence = inst(
+  _fence_panel,
+  at=[
+    (to_world_x(42.0, 34.0 - i * 4.0), to_world_y(42.0, 34.0 - i * 4.0), 0.0)
+    for i in range(10)
+  ],
+  rot=[(0, 0, ang) for i in range(10)],
+  group="landscaping",
+  name="fence"
+)

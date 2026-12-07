@@ -1,0 +1,8 @@
+{
+  "name": "Protea Hotel Kimberley — 3D Forma Twin",
+  "description": "Interactive 3D architectural clone of Protea Hotel by Marriott Kimberley built with Forma and synchronized with Google Maps Platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
